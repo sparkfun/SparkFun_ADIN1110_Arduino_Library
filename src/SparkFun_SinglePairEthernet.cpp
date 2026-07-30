@@ -273,8 +273,10 @@ void SinglePairEthernet::setDestMac(uint8_t * mac)
 {
     if(mac)
     {
-        memcpy(mac, destMacAddr, SPE_MAC_SIZE);
-    }  
+        //save the caller's address as the new default destination. The caller's
+        //buffer is an input here and must not be written to.
+        memcpy(destMacAddr, mac, SPE_MAC_SIZE);
+    }
 }
 
 bool SinglePairEthernet::indenticalMacs(uint8_t * mac1, uint8_t * mac2)
