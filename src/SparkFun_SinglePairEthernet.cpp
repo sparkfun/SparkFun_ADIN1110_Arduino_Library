@@ -195,8 +195,10 @@ bool SinglePairEthernet::sendData(uint8_t *data, int dataLen, uint8_t * destMac)
     //Insert provided data
     memcpy(&txBuf[txBufIdx][transmitLength], data, dataLen);
     transmitLength += dataLen;
-    //Pad with 0's to mininmum transmit length
-    while(transmitLength < SPE_MIN_PAYLOAD_SIZE) txBuf[txBufIdx][transmitLength++] = 0;
+    //Pad with 0's to the minimum transmit length. transmitLength already counts the
+    //14 byte header, so the target is header + minimum payload = 60 octets, which is
+    //the MIN_FRAME_SIZE that submitTxBuffer() enforces.
+    while(transmitLength < SPE_FRAME_HEADER_SIZE + SPE_MIN_PAYLOAD_SIZE) txBuf[txBufIdx][transmitLength++] = 0;
 
     txBufDesc[txBufIdx].pBuf = &txBuf[txBufIdx][0];
     txBufDesc[txBufIdx].trxSize = transmitLength;
@@ -271,8 +273,10 @@ void SinglePairEthernet::setDestMac(uint8_t * mac)
 {
     if(mac)
     {
-        memcpy(mac, destMacAddr, SPE_MAC_SIZE);
-    }  
+        //save the caller's address as the new default destination. The caller's
+        //buffer is an input here and must not be written to.
+        memcpy(destMacAddr, mac, SPE_MAC_SIZE);
+    }
 }
 
 bool SinglePairEthernet::indenticalMacs(uint8_t * mac1, uint8_t * mac2)
